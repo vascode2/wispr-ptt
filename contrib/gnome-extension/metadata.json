@@ -1,0 +1,7 @@
+{
+  "uuid": "wispr-ptt@vascode2.github.io",
+  "name": "wispr-ptt helper",
+  "description": "Tells wispr-ptt which monitor the focused window is on, so the Wispr Flow bar can be shown there.",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "url": "https://github.com/vascode2/wispr-ptt"
+}

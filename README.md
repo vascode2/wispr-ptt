@@ -17,6 +17,8 @@ official Wispr Flow app and gives you the same feel you have on Windows:
 - **Let go** and Flow types your text.
 - **Ctrl + Win + another key** (like ← to tile a window) still works as your
   desktop shortcut, and no dictation is started.
+- **The Flow bar shows up on the screen you're working on**, not stuck on
+  your laptop panel when you use more than one monitor.
 
 It does not change Wispr Flow in any way, so you keep the official app's
 automatic updates and new models.
@@ -31,6 +33,10 @@ cargo build --release
 install -m 755 target/release/wispr-ptt ~/.local/bin/
 cp contrib/wispr-ptt.service ~/.config/systemd/user/
 systemctl --user daemon-reload && systemctl --user enable --now wispr-ptt
+
+# Optional, for the bar to follow your monitor: a tiny GNOME Shell extension.
+cp -r contrib/gnome-extension ~/.local/share/gnome-shell/extensions/wispr-ptt@vascode2.github.io
+gnome-extensions enable wispr-ptt@vascode2.github.io   # after logging out and back in
 ```
 
 It starts with your desktop session from then on. If something seems off,

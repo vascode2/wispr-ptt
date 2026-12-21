@@ -7,6 +7,8 @@
 //! a desktop shortcut, so the dictation is cancelled instead. Keys are only
 //! observed, never grabbed.
 
+mod bar;
+
 use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Sender};
@@ -178,17 +180,22 @@ fn scan(watched: Arc<Mutex<HashSet<PathBuf>>>, tx: Sender<Msg>) {
 	}
 }
 
-fn call(bus: &mut Option<zbus::blocking::Connection>, method: &str) {
+fn session(
+	bus: &mut Option<zbus::blocking::Connection>,
+) -> Option<&zbus::blocking::Connection> {
 	if bus.is_none() {
 		match zbus::blocking::Connection::session() {
 			Ok(c) => *bus = Some(c),
 			Err(e) => {
 				eprintln!("session bus: {e}");
-				return;
+				return None;
 			}
 		}
 	}
-	let conn = bus.as_ref().unwrap();
+	bus.as_ref()
+}
+
+fn call(conn: &zbus::blocking::Connection, method: &str) {
 	let res =
 		conn.call_method(Some(DEST), PATH, Some(IFACE), method, &());
 	if let Err(e) = res {
@@ -206,6 +213,7 @@ fn main() {
 	}
 	let mut chord = Chord::default();
 	let mut bus = None;
+	let mut bar = bar::Bar::default();
 	for msg in rx {
 		let action = match msg {
 			Msg::Key(ev) => chord.feed(ev),
@@ -220,7 +228,13 @@ fn main() {
 			Some(Action::Cancel) => "Cancel",
 			None => continue,
 		};
-		call(&mut bus, method);
+		let Some(conn) = session(&mut bus) else { continue };
+		if method == "Start"
+			&& let Some(area) = bar::focused_area(conn)
+		{
+			bar.move_to(area);
+		}
+		call(conn, method);
 	}
 }
 
